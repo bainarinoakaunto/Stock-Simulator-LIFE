@@ -201,7 +201,27 @@
         .life-detail-dialog ul { padding-left:1.3rem; }
         .life-detail-close { display:block; margin:18px 0 0 auto; border:0; border-radius:9px; padding:10px 18px; background:#1976e8; color:#fff; font-weight:700; cursor:pointer; }
         @media(max-width:600px) { .life-announcement { padding:12px; gap:9px; } .life-announcement p { font-size:.74rem; } .logo { font-size:1rem; } .life-mark { width:31px;height:31px; } }
-    </style>
+    
+/* ===== 端末最適化設定 ===== */
+.device-opt-btn{background:#20334d!important;border:1px solid #41658f!important;color:#eaf3ff!important}
+#deviceOptModal{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:14px}
+#deviceOptModal.open{display:flex}
+#deviceOptModal .device-opt-panel{width:min(680px,100%);max-height:88vh;overflow:auto;background:#151922;color:#f0f4f8;border:1px solid #34445d;border-radius:16px;padding:20px;box-shadow:0 18px 60px #0009}
+#deviceOptModal h2{font-size:1.25rem;margin:0 0 8px}
+#deviceOptModal p{font-size:.86rem;line-height:1.65;color:#b9c6d8;margin:7px 0}
+#deviceOptModal .opt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+#deviceOptModal label{display:block;font-size:.82rem;color:#c9d6e8}
+#deviceOptModal input,#deviceOptModal select{display:block;width:100%;margin-top:5px;padding:10px;border-radius:8px;border:1px solid #46536a;background:#0d121b;color:#fff;font-size:16px;min-width:0}
+#deviceOptModal .opt-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+#deviceOptModal button{border:0;border-radius:8px;padding:10px 14px;background:#2962ff;color:#fff;font-weight:700;cursor:pointer}
+#deviceOptModal button.secondary{background:#303b4d}
+#deviceOptModal .opt-status{padding:10px;border-radius:8px;background:#0d2530;color:#b9f3dc;margin-top:12px;font-size:.82rem;line-height:1.6}
+@media(max-width:520px){#deviceOptModal .opt-grid{grid-template-columns:1fr}#deviceOptModal .device-opt-panel{padding:15px}}
+body.device-opt-low *{scroll-behavior:auto!important}
+body.device-opt-low canvas{image-rendering:auto}
+@media(prefers-reduced-motion:reduce){body.device-opt-auto *,body.device-opt-low *{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+</style>
 
 </head>
 <body>
@@ -451,7 +471,29 @@
         <button class="nav-btn" onclick="navigateTo('market', this)"><span>📈</span>銘柄一覧</button>
         <button class="nav-btn" onclick="navigateTo('ranking', this)"><span>📜</span>取引履歴</button>
         <button class="nav-btn" onclick="navigateTo('learn', this)"><span>🎓</span>学習</button>
+    <button class="nav-btn device-opt-btn" type="button" onclick="openDeviceOptimization()"><span>⚙️</span>端末最適化</button>
     </nav>
+
+    
+<div id="deviceOptModal" role="dialog" aria-modal="true" aria-labelledby="deviceOptTitle">
+ <div class="device-opt-panel">
+  <h2 id="deviceOptTitle">端末・CPU最適化設定</h2>
+  <p>使用中のPC・スマートフォン・タブレットに合わせて、画面効果やグラフ描画を調整します。機種が未登録でも手動入力できます。</p>
+  <div class="opt-grid">
+   <label>端末の種類<select id="optDeviceType"><option value="auto">自動判定</option><option value="pc">デスクトップPC</option><option value="laptop">ノートPC</option><option value="chromebook">Chromebook</option><option value="phone">スマートフォン</option><option value="tablet">タブレット</option></select></label>
+   <label>OS<select id="optOS"><option value="auto">自動判定</option><option>Windows</option><option>ChromeOS</option><option>macOS</option><option>Android</option><option>iOS / iPadOS</option><option>Linux</option><option>その他</option></select></label>
+   <label>メーカー（検索・入力）<input id="optMaker" list="optMakers" placeholder="例：HP、Apple、Samsung"><datalist id="optMakers"><option>Apple</option><option>ASUS</option><option>Acer</option><option>ALIENWARE</option><option>富士通</option><option>Google</option><option>HP</option><option>Huawei</option><option>Lenovo</option><option>Microsoft</option><option>MSI</option><option>NEC</option><option>OPPO</option><option>Panasonic</option><option>Samsung</option><option>シャープ</option><option>ソニー</option><option>東芝 / Dynabook</option><option>VAIO</option><option>Xiaomi</option><option>その他</option></datalist></label>
+   <label>機種名（検索・入力）<input id="optModel" list="optModels" placeholder="例：iPhone、ThinkPad、Fortis Flip"><datalist id="optModels"><option>HP Fortis Flip G1m Chromebook</option><option>MacBook Air</option><option>MacBook Pro</option><option>iPhone</option><option>iPad</option><option>Galaxy</option><option>Pixel</option><option>ThinkPad</option><option>Surface</option><option>IdeaPad</option><option>Chromebook</option><option>その他</option></datalist></label>
+   <label>CPUメーカー<select id="optCpuMaker"><option value="auto">自動判定・不明</option><option>Intel</option><option>AMD</option><option>Apple Silicon</option><option>Qualcomm Snapdragon</option><option>MediaTek</option><option>Samsung Exynos</option><option>その他</option></select></label>
+   <label>CPU型番・シリーズ<input id="optCpu" placeholder="例：Core i5、Ryzen 5、M2、Snapdragon"></label>
+   <label>メモリ容量<select id="optRam"><option value="auto">自動取得・不明</option><option value="2">2 GB以下</option><option value="4">4 GB</option><option value="8">8 GB</option><option value="16">16 GB</option><option value="32">32 GB以上</option></select></label>
+   <label>最適化モード<select id="optMode"><option value="auto">自動最適化</option><option value="low">軽量・省電力</option><option value="standard">標準</option><option value="high">高性能（画面効果優先）</option></select></label>
+  </div>
+  <div class="opt-status" id="optDetected">端末情報を確認しています…</div>
+  <p>※ブラウザの仕様により、正確な機種名やCPU型番を自動取得できない場合があります。CPUの選択は動作クロック変更や性能向上を行うものではありません。設定はこのブラウザ内に保存されます。</p>
+  <div class="opt-actions"><button type="button" onclick="saveDeviceOptimization()">設定を保存・適用</button><button type="button" class="secondary" onclick="autoDeviceOptimization()">端末情報から自動設定</button><button type="button" class="secondary" onclick="closeDeviceOptimization()">閉じる</button></div>
+ </div>
+</div>
 
     <div id="env-modal" class="modal-overlay" style="display: none;">
         <div class="modal-content">
@@ -1315,5 +1357,72 @@
             initAccessRecordNotice();
         });
     </script>
+
+<script>
+(function(){
+ const KEY='lifeDeviceOptimizationV1';
+ const $=id=>document.getElementById(id);
+ const ua=navigator.userAgent||'';
+ function detectedOS(){
+  if(/CrOS/i.test(ua))return 'ChromeOS';
+  if(/Android/i.test(ua))return 'Android';
+  if(/iPhone|iPad|iPod/i.test(ua))return 'iOS / iPadOS';
+  if(/Mac OS/i.test(ua))return 'macOS';
+  if(/Windows/i.test(ua))return 'Windows';
+  if(/Linux/i.test(ua))return 'Linux';
+  return 'その他';
+ }
+ function detectedType(){
+  if(/iPad|Tablet/i.test(ua))return 'tablet';
+  if(/iPhone|Android.*Mobile/i.test(ua))return 'phone';
+  if(/CrOS/i.test(ua))return 'chromebook';
+  if(/Macintosh|Windows NT|X11/i.test(ua))return 'pc';
+  return 'auto';
+ }
+ function detectedCpu(){
+  const p=(navigator.userAgentData&&navigator.userAgentData.platform)||'';
+  if(/mac/i.test(p))return 'Apple Silicon / Intel（詳細非公開）';
+  if(/win/i.test(p))return 'Intel / AMD（詳細非公開）';
+  if(/android/i.test(p))return 'ARM系CPU（詳細非公開）';
+  return 'ブラウザから取得できません';
+ }
+ function openDeviceOptimization(){
+  const m=$('deviceOptModal'); if(!m)return;
+  try{
+   const d=JSON.parse(localStorage.getItem(KEY)||'{}');
+   ['DeviceType','OS','Maker','Model','CpuMaker','Cpu','Ram','Mode'].forEach(k=>{const e=$('opt'+k);if(e&&d[k.toLowerCase()]!==undefined)e.value=d[k.toLowerCase()];});
+  }catch(e){}
+  $('optDetected').textContent='検出OS：'+detectedOS()+' ／ 端末種別：'+detectedType()+' ／ 論理CPU数：'+(navigator.hardwareConcurrency||'不明')+' ／ 推定メモリ：'+(navigator.deviceMemory? navigator.deviceMemory+' GB':'取得不可')+' ／ CPU情報：'+detectedCpu();
+  m.classList.add('open');
+ }
+ function closeDeviceOptimization(){ $('deviceOptModal')?.classList.remove('open'); }
+ function autoDeviceOptimization(){
+  $('optOS').value=detectedOS();
+  $('optDeviceType').value=detectedType();
+  if(navigator.deviceMemory){const r=navigator.deviceMemory;$('optRam').value=r<=2?'2':r<=4?'4':r<=8?'8':r<=16?'16':'32';}
+  const low=(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
+  $('optMode').value=low?'low':'standard';
+  $('optDetected').textContent+=' ／ 推奨モード：'+(low?'軽量・省電力':'標準')+'（ブラウザが公開する情報に基づく目安）';
+ }
+ function saveDeviceOptimization(){
+  const d={devicetype:$('optDeviceType').value,os:$('optOS').value,maker:$('optMaker').value.trim(),model:$('optModel').value.trim(),cpumaker:$('optCpuMaker').value,cpu:$('optCpu').value.trim(),ram:$('optRam').value,mode:$('optMode').value};
+  try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){alert('設定を保存できませんでした。ブラウザの保存領域をご確認ください。');return;}
+  apply(d); $('optDetected').textContent='設定を保存し、画面に適用しました。'; 
+ }
+ function apply(d){
+  const mode=d.mode==='auto'?((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)?'low':'standard'):d.mode;
+  document.body.classList.toggle('device-opt-low',mode==='low');
+  document.body.classList.toggle('device-opt-auto',d.mode==='auto');
+  if(window.Chart&&Chart.defaults&&Chart.defaults.animation)Chart.defaults.animation.duration=mode==='low'?0:mode==='high'?500:180;
+  document.documentElement.style.setProperty('--device-opt-mode',mode);
+ }
+ try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)apply(d);}catch(e){}
+ window.openDeviceOptimization=openDeviceOptimization;
+ window.closeDeviceOptimization=closeDeviceOptimization;
+ window.autoDeviceOptimization=autoDeviceOptimization;
+ window.saveDeviceOptimization=saveDeviceOptimization;
+})();
+</script>
+
 </body>
 </html>
