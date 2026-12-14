@@ -511,6 +511,28 @@ body.device-opt-low canvas{image-rendering:auto}
     </div>
 
     <script>
+/* 端末モデル候補カタログ：シリーズ×年式で検索候補を拡張（型番は必要に応じて手入力） */
+(function populateDeviceModelCatalog(){
+  const list = document.getElementById('optModels');
+  if (!list || list.dataset.expanded === '1') return;
+  const families = ["Apple iPhone","Apple iPad","Apple iPad Air","Apple iPad Pro","Apple iPad mini","Apple MacBook Air","Apple MacBook Pro","Apple Mac mini","Apple iMac","Apple Mac Studio","Samsung Galaxy S","Samsung Galaxy Z Fold","Samsung Galaxy Z Flip","Samsung Galaxy A","Samsung Galaxy Tab S","Samsung Galaxy Tab A","Google Pixel","Google Pixel Pro","Google Pixel Fold","Google Pixel a","Google Pixel Tablet","Xiaomi Xiaomi","Xiaomi Redmi Note","Xiaomi Redmi","Xiaomi POCO F","Xiaomi POCO X","Xiaomi Pad","OPPO Find X","OPPO Reno","OPPO A","OnePlus numbered series","OnePlus Nord","Motorola edge","Motorola razr","Motorola moto g","Nothing Phone","Sony Xperia 1","Sony Xperia 5","Sony Xperia 10","SHARP AQUOS R","SHARP AQUOS sense","FCNT arrows","Kyocera DIGNO","Huawei Pura","Huawei Mate","Huawei nova","Microsoft Surface Pro","Microsoft Surface Laptop","Microsoft Surface Go","Microsoft Surface Laptop Studio","Lenovo ThinkPad X1 Carbon","Lenovo ThinkPad X1 Yoga","Lenovo ThinkPad T series","Lenovo ThinkPad E series","Lenovo ThinkPad L series","Lenovo ThinkPad P series","Lenovo ThinkBook","Lenovo IdeaPad Slim","Lenovo Yoga Slim","Lenovo Yoga 2-in-1","Lenovo Legion","Lenovo LOQ","HP EliteBook","HP ProBook","HP ZBook","HP Pavilion","HP OmniBook","HP Spectre x360","HP Envy","HP Chromebook","HP Fortis Chromebook","ASUS Zenbook","ASUS Vivobook","ASUS ExpertBook","ASUS ROG Zephyrus","ASUS ROG Strix","ASUS TUF Gaming","ASUS Chromebook","Acer Swift","Acer Swift Go","Acer Aspire","Acer Spin","Acer TravelMate","Acer Nitro","Acer Predator","Acer Chromebook","Dell XPS","Dell Inspiron","Dell Latitude","Dell Precision","Dell G series","Alienware m series","MSI Prestige","MSI Modern","MSI Creator","MSI Thin","MSI Katana","MSI Stealth","MSI Raider","MSI Claw","Fujitsu FMV Note","Fujitsu LIFEBOOK UH","Fujitsu LIFEBOOK AH","NEC LAVIE N","NEC LAVIE Tab","Dynabook G series","Dynabook R series","Dynabook AZ series","Panasonic Let's note FV","Panasonic Let's note SR","VAIO SX","VAIO S","VAIO F","LG gram","LG gram Pro","Framework Laptop","Razer Blade","System76 laptop","GIGABYTE AORUS","GIGABYTE G series","Chuwi laptop","Beelink mini PC","Intel NUC","ASRock DeskMini","Custom desktop PC"];
+  const years = [2026,2025,2024,2023,2022,2021,2020,2019,2018,2017];
+  const existing = new Set(Array.from(list.options, o => o.value || o.textContent));
+  const fragment = document.createDocumentFragment();
+  for (const family of families) for (const year of years) {
+    const name = family + '（' + year + '年モデル・シリーズ候補）';
+    if (existing.has(name)) continue;
+    const option = document.createElement('option');
+    option.value = name;
+    fragment.appendChild(option);
+    existing.add(name);
+  }
+  list.appendChild(fragment);
+  list.dataset.expanded = '1';
+  const status = document.getElementById('optDetected');
+  if (status) status.textContent = '検索可能な機種候補を ' + list.options.length + ' 件読み込みました。正確な型番が見つからない場合は直接入力できます。';
+})();
+
         const companyNames = [
             { name: "何でも会社", code: "1001", sector: "テック", price: 3200, per: 28.5, div: 1.5, founded: 2026, benefit: "自社サービスチケット", desc: "万能型テック企業。" },
             { name: "時計のとんけい", code: "1002", sector: "小売", price: 1450, per: 13.8, div: 3.2, founded: 2025, benefit: "購入割引券", desc: "老舗の高級腕時計店。" },
